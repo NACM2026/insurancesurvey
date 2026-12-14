@@ -91,6 +91,7 @@
   .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
   .row:last-child { border-bottom: none; }
   .none { color: var(--ink-soft); font-size: 0.85rem; padding: 6px 0; }
+  .cancel-edit { background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 0.85rem; padding: 0; }
   .config-warning { background: var(--life-soft); border: 1px solid var(--life); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; line-height: 1.45; margin-bottom: 24px; }
   [hidden] { display: none !important; }
 </style>
@@ -163,7 +164,7 @@
   // ---- Database connection (public, insert-only key — safe to publish) ----
   const SUPABASE_URL = "https://niwcvxtxgqyybuotblpv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_XN1-QpR_AI97YzQIoVDyUQ_Ix_rP9YK";
-  const TABLE = "benefits_survey_responses";
+  const RPC = "submit_benefits_response";
   const DONE_KEY = "nacmsw_benefits_survey_2026_done";
 
   const PROTECTION = [
@@ -268,23 +269,44 @@
     return row;
   }
 
+  // A private random ID for this browser. The database only lets a response be replaced
+  // by whoever holds its ID, so this is what makes "Edit my response" work.
+  function newToken() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+    return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+  }
+
+  let saved = null;      // { token, row } once this browser has submitted
+  let editing = false;
+
   async function submit() {
     const btn = $("submitBtn"), s = $("submitStatus");
+    const idleLabel = editing ? "Save changes" : "Submit response";
     btn.disabled = true;
-    btn.textContent = "Submitting…";
+    btn.textContent = editing ? "Saving…" : "Submitting…";
     const row = buildRow();
+    const token = (saved && saved.token) || newToken();
+    const body = { a_token: token };
+    Object.keys(row).forEach(k => body["a_" + k] = row[k]);
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${RPC}`, {
         method: "POST",
-        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
-        body: JSON.stringify(row)
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      try { localStorage.setItem(DONE_KEY, JSON.stringify(row)); } catch (e) {}
+      saved = { token, row };
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(saved)); } catch (e) {}
+      editing = false;
+      btn.textContent = "Submit response";
+      $("cancelEdit").hidden = true;
       showDone(row);
     } catch (e) {
       btn.disabled = false;
-      btn.textContent = "Submit response";
+      btn.textContent = idleLabel;
       s.className = "submit-status error";
       s.textContent = "Couldn't save your response — check your connection and try again.";
     }
@@ -301,25 +323,50 @@
     $("doneView").innerHTML = `
       <div class="thankyou">
         <h1>Thanks — your response is in.</h1>
-        <p>Here's what you submitted. We appreciate you taking the time.</p>
+        <p>Here's what you submitted. You can change your answers any time before the survey closes — just come back to this link on the same device and browser.</p>
         <div class="done-card">
           <h2 class="protect">Protection benefits</h2>${rows(PROTECTION, row)}
           <h2 class="life">Lifestyle benefits</h2>${rows(LIFESTYLE, row)}
           <h2>Work location</h2><div class="row"><span>${loc ? loc.label : "—"}</span></div>
           <h2>Health insurance preference</h2><div class="row"><span>${h ? h.label : "—"}</span></div>
         </div>
+        <button class="submit" id="editBtn" type="button">Edit my response</button>
       </div>`;
+    $("editBtn").addEventListener("click", startEdit);
     $("formView").hidden = true;
     $("doneView").hidden = false;
     $("submitBar").style.display = "none";
     window.scrollTo(0, 0);
   }
 
-  // Init
-  let prior = null;
-  try { prior = JSON.parse(localStorage.getItem(DONE_KEY) || "null"); } catch (e) {}
-  if (prior) { showDone(prior); return; }
+  function clean(v, max) {
+    const n = Number(v);
+    return isFinite(n) ? Math.max(0, Math.min(max, Math.round(n / 5) * 5)) : 0;
+  }
 
+  function startEdit() {
+    const row = saved.row;
+    state.workLocation = LOCATION_OPTIONS.some(o => o.id === row.work_location) ? row.work_location : null;
+    state.health = HEALTH_OPTIONS.some(o => o.id === row.health_pref) ? row.health_pref : null;
+    PROTECTION.forEach(i => state.protection[i.id] = clean(row[i.col], 60));
+    LIFESTYLE.forEach(i => state.lifestyle[i.id] = clean(row[i.col], 40));
+    if (state.workLocation === "remote") state.lifestyle.commuter = 0;
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    if (state.workLocation) $("worklocation-" + state.workLocation).checked = true;
+    if (state.health) $("health-" + state.health).checked = true;
+    renderItems(PROTECTION, "protectionItems", "protection", 60);
+    renderItems(visibleLifestyle(), "lifestyleItems", "lifestyle", 40);
+    editing = true;
+    $("submitBtn").textContent = "Save changes";
+    $("cancelEdit").hidden = false;
+    $("doneView").hidden = true;
+    $("formView").hidden = false;
+    $("submitBar").style.display = "flex";
+    updateBudget();
+    window.scrollTo(0, 0);
+  }
+
+  // Init
   if (!configured) $("configWarning").hidden = false;
   renderRadios("locationOptions", "worklocation", LOCATION_OPTIONS, id => {
     state.workLocation = id;
@@ -331,7 +378,20 @@
   renderItems(PROTECTION, "protectionItems", "protection", 60);
   renderItems(visibleLifestyle(), "lifestyleItems", "lifestyle", 40);
   $("submitBtn").addEventListener("click", submit);
+
+  const cancel = document.createElement("button");
+  cancel.type = "button"; cancel.id = "cancelEdit"; cancel.className = "cancel-edit";
+  cancel.textContent = "Cancel"; cancel.hidden = true;
+  cancel.addEventListener("click", () => {
+    editing = false; cancel.hidden = true; $("submitBtn").textContent = "Submit response";
+    showDone(saved.row);
+  });
+  document.querySelector(".submit-inner").insertBefore(cancel, $("submitBtn"));
   updateBudget();
+
+  try { saved = JSON.parse(localStorage.getItem(DONE_KEY) || "null"); } catch (e) {}
+  if (!(saved && saved.token && saved.row)) saved = null;
+  if (saved) showDone(saved.row);
 })();
 </script>
 </body>
