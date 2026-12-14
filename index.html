@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Benefits Priority Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F4EF; --paper-dark: #EFEBE2; --ink: #22291F; --ink-soft: #5B6455; --line: #DAD4C4;
+    --protect: #2F5D50; --protect-soft: #E4EDE9; --life: #B0631F; --life-soft: #F4E7D8;
+    --ok: #2F5D50; --warn: #B0431F; --white: #FFFFFF;
+    font-family: 'Inter', -apple-system, sans-serif;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1B1E18; --paper-dark: #23261F; --ink: #EDEAE0; --ink-soft: #A9AC9E;
+      --line: #3A3D33; --protect-soft: #223028; --life-soft: #2E2419; --white: #24271F;
+    }
+  }
+  html, body { min-height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 40px 20px 110px; }
+  header.top { margin-bottom: 32px; }
+  h1 { font-family: 'Source Serif 4', serif; font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .lede { font-size: 1.02rem; color: var(--ink-soft); line-height: 1.55; max-width: 62ch; margin: 0 0 6px; }
+  .lede strong { color: var(--ink); }
+  .anon-note { font-size: 0.85rem; color: var(--ink-soft); margin-top: 10px; }
+
+  .budget-bar { position: sticky; top: 0; z-index: 20; background: var(--paper); padding: 14px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .budget-row { display: flex; gap: 12px; }
+  .budget-chip { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--white); }
+  .budget-chip .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 2px; }
+  .budget-chip.protect .label { color: var(--protect); }
+  .budget-chip.life .label { color: var(--life); }
+  .budget-chip .amt { font-family: 'Source Serif 4', serif; font-size: 1.35rem; font-weight: 600; }
+  .budget-chip .track { height: 6px; border-radius: 4px; background: var(--paper-dark); margin-top: 8px; overflow: hidden; }
+  .budget-chip .fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+  .protect .fill { background: var(--protect); }
+  .life .fill { background: var(--life); }
+
+  section.bucket { margin-bottom: 40px; }
+  .bucket-head h2 { font-family: 'Source Serif 4', serif; font-size: 1.35rem; font-weight: 600; margin: 0 0 6px; }
+  .bucket.protection .bucket-head h2 { color: var(--protect); }
+  .bucket.lifestyle .bucket-head h2 { color: var(--life); }
+  .bucket-desc { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.5; margin: 0 0 20px; max-width: 60ch; }
+
+  .item { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; background: var(--white); }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+  .item-name { font-weight: 600; font-size: 1rem; }
+  .item-amt { font-family: 'Source Serif 4', serif; font-weight: 600; font-size: 1.1rem; white-space: nowrap; }
+  .protection .item-amt { color: var(--protect); }
+  .lifestyle .item-amt { color: var(--life); }
+  .item-desc { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.45; margin: 0 0 12px; }
+
+  input[type="range"] { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 4px; background: var(--paper-dark); outline: none; margin: 4px 0 2px; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--white); border: 3px solid var(--protect); cursor: pointer; }
+  .lifestyle input[type="range"]::-webkit-slider-thumb { border-color: var(--life); }
+  input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--white); border: 3px solid var(--protect); cursor: pointer; }
+  .lifestyle input[type="range"]::-moz-range-thumb { border-color: var(--life); }
+  input[type="range"]:focus-visible { outline: 2px solid var(--protect); outline-offset: 4px; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-soft); }
+
+  .standalone { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--paper-dark); margin-bottom: 40px; }
+  .standalone h2 { font-family: 'Source Serif 4', serif; font-size: 1.2rem; margin: 0 0 6px; }
+  .standalone p.desc { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.5; margin: 0 0 16px; }
+  .radio-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); margin-bottom: 8px; cursor: pointer; }
+  .radio-row input { accent-color: var(--protect); width: 16px; height: 16px; flex-shrink: 0; }
+  .radio-row label { font-size: 0.94rem; cursor: pointer; flex: 1; line-height: 1.4; }
+
+  .submit-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 30; }
+  .submit-inner { width: 100%; max-width: 640px; display: flex; align-items: center; gap: 14px; }
+  .submit-status { flex: 1; font-size: 0.85rem; color: var(--ink-soft); }
+  .submit-status.ready { color: var(--ok); }
+  .submit-status.error { color: var(--warn); }
+  button.submit { font-family: inherit; font-weight: 600; font-size: 0.95rem; padding: 12px 22px; border-radius: 9px; border: none; background: var(--protect); color: #fff; cursor: pointer; }
+  button.submit:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; }
+
+  .thankyou { text-align: center; padding: 60px 20px; }
+  .thankyou h1 { font-size: 1.7rem; }
+  .thankyou p { color: var(--ink-soft); max-width: 46ch; margin: 0 auto 24px; line-height: 1.55; }
+  .done-card { text-align: left; max-width: 440px; margin: 0 auto 24px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 18px 14px; background: var(--white); }
+  .done-card h2 { font-family: 'Source Serif 4', serif; font-size: 0.95rem; margin: 14px 0 4px; }
+  .done-card h2.protect { color: var(--protect); }
+  .done-card h2.life { color: var(--life); }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .row:last-child { border-bottom: none; }
+  .none { color: var(--ink-soft); font-size: 0.85rem; padding: 6px 0; }
+  .config-warning { background: var(--life-soft); border: 1px solid var(--life); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; line-height: 1.45; margin-bottom: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="formView">
+  <div class="config-warning" id="configWarning" hidden>Setup incomplete: this survey isn't connected to its database yet, so responses can't be saved.</div>
+
+  <header class="top">
+    <h1>Where would you put your $100?</h1>
+    <p class="lede">We're deciding which benefits to invest in next. Rather than rank a long list, tell us where you'd actually put the money — <strong>$60 toward protection benefits</strong> and <strong>$40 toward lifestyle benefits</strong>. Spend it however feels right; you don't have to use it all.</p>
+    <p class="lede" style="font-size:0.9rem;">Each benefit below has a slider — drag the circle to set how much of your budget you'd put toward it. The amount updates as you drag.</p>
+    <p class="anon-note">This survey is anonymous — we don't collect your name or email.</p>
+  </header>
+
+  <div class="standalone">
+    <h2>Quick question first</h2>
+    <p class="desc">This helps us show you the right options below — some benefits only apply to certain work arrangements.</p>
+    <div id="locationOptions"></div>
+  </div>
+
+  <div class="budget-bar">
+    <div class="budget-row">
+      <div class="budget-chip protect">
+        <div class="label">Protection · $60</div>
+        <div class="amt" id="protectAmt">$0</div>
+        <div class="track"><div class="fill" id="protectFill" style="width:0%"></div></div>
+      </div>
+      <div class="budget-chip life">
+        <div class="label">Lifestyle · $40</div>
+        <div class="amt" id="lifeAmt">$0</div>
+        <div class="track"><div class="fill" id="lifeFill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="bucket protection">
+    <div class="bucket-head"><h2>Protection benefits</h2></div>
+    <p class="bucket-desc">Benefits that provide a financial safety net if you're injured, diagnosed with a serious illness, or unable to work — helping cover costs or replace income your regular health insurance doesn't. You hope you never need them, but if you do, they matter a lot.</p>
+    <div id="protectionItems"></div>
+  </section>
+
+  <section class="bucket lifestyle">
+    <div class="bucket-head"><h2>Lifestyle benefits</h2></div>
+    <p class="bucket-desc">Benefits that support your day-to-day life, wellbeing, and personal or professional growth — money and time you can use in ways that matter to you right now.</p>
+    <div id="lifestyleItems"></div>
+  </section>
+
+  <div class="standalone">
+    <h2>One more question: health insurance</h2>
+    <p class="desc">This one's separate from the $100, since it's a much bigger dollar amount. We currently give everyone a $350/month stipend to help pay for your own individual health plan. If we changed how we handle this, what would you prefer?</p>
+    <div id="healthOptions"></div>
+  </div>
+</div>
+
+<div id="doneView" hidden></div>
+</div>
+
+<div class="submit-bar" id="submitBar">
+  <div class="submit-inner">
+    <div class="submit-status" id="submitStatus" role="status">Answer the work-location question above to continue.</div>
+    <button class="submit" id="submitBtn" disabled>Submit response</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---- Database connection (public, insert-only key — safe to publish) ----
+  const SUPABASE_URL = "https://niwcvxtxgqyybuotblpv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_XN1-QpR_AI97YzQIoVDyUQ_Ix_rP9YK";
+  const TABLE = "benefits_survey_responses";
+  const DONE_KEY = "nacmsw_benefits_survey_2026_done";
+
+  const PROTECTION = [
+    { id: "cancer", col: "p_cancer", name: "Cancer Insurance", desc: "Pays you a cash benefit if you're diagnosed with cancer, to help cover treatment costs, travel, or lost income." },
+    { id: "critical", col: "p_critical", name: "Critical Illness", desc: "Pays a lump-sum cash benefit if you're diagnosed with something serious, like a heart attack or stroke." },
+    { id: "accident", col: "p_accident", name: "Accident Insurance", desc: "Pays a cash benefit for injuries from covered accidents — for example a broken bone, an ER visit, or stitches — in addition to your health insurance." },
+    { id: "std", col: "p_std", name: "Short Term Disability", desc: "Replaces part of your paycheck for weeks to months if you can't work due to a covered illness or injury." },
+    { id: "vision", col: "p_vision", name: "Vision Insurance", desc: "Covers or discounts eye exams, glasses, and contacts." },
+    { id: "telehealth", col: "p_telehealth", name: "Telehealth", desc: "24/7 phone or video access to a doctor for non-emergency issues, no office visit or copay." }
+  ];
+  const LIFESTYLE = [
+    { id: "wellness", col: "l_wellness", name: "Wellness Stipend", desc: "Money toward things like a gym membership, fitness classes, or wellness apps." },
+    { id: "commuter", col: "l_commuter", name: "Commuter Benefits", desc: "Pre-tax money to help cover getting to work." },
+    { id: "vto", col: "l_vto", name: "Volunteer Time Off", desc: "Paid time off to volunteer for a cause you care about, separate from PTO." },
+    { id: "tuition", col: "l_tuition", name: "Tuition Reimbursement", desc: "Money toward courses, certifications, or a degree that builds your skills or career." },
+    { id: "association", col: "l_association", name: "Association Memberships", desc: "Covers joining a professional organization in your field — networking, training, resources." }
+  ];
+  const HEALTH_OPTIONS = [
+    { id: "increase", label: "Increase the monthly stipend amount, with the understanding that the stipend is set by the company and may not fully keep pace with future premium increases" },
+    { id: "group_plan", label: "Move to a company-sponsored group health plan instead, with the understanding that a company-sponsored plan will require an employee cost" }
+  ];
+  const LOCATION_OPTIONS = [
+    { id: "in_office", label: "I work primarily in the office" },
+    { id: "remote", label: "I work primarily from home" }
+  ];
+
+  const state = { protection: {}, lifestyle: {}, health: null, workLocation: null };
+  PROTECTION.forEach(i => state.protection[i.id] = 0);
+  LIFESTYLE.forEach(i => state.lifestyle[i.id] = 0);
+  const configured = SUPABASE_URL && SUPABASE_KEY;
+
+  const $ = id => document.getElementById(id);
+  const sum = obj => Object.values(obj).reduce((a, b) => a + b, 0);
+  const visibleLifestyle = () => state.workLocation === "remote" ? LIFESTYLE.filter(i => i.id !== "commuter") : LIFESTYLE;
+
+  function renderRadios(containerId, name, options, onPick) {
+    const c = $(containerId);
+    c.innerHTML = "";
+    options.forEach(opt => {
+      const row = document.createElement("div");
+      row.className = "radio-row";
+      row.innerHTML = `<input type="radio" name="${name}" id="${name}-${opt.id}" value="${opt.id}"><label for="${name}-${opt.id}">${opt.label}</label>`;
+      c.appendChild(row);
+      row.querySelector("input").addEventListener("change", () => onPick(opt.id));
+    });
+  }
+
+  function renderItems(list, containerId, bucketKey, cap) {
+    const c = $(containerId);
+    c.innerHTML = "";
+    list.forEach(item => {
+      const el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML = `
+        <div class="item-top">
+          <div class="item-name">${item.name}</div>
+          <div class="item-amt" id="amt-${item.id}">$${state[bucketKey][item.id]}</div>
+        </div>
+        <p class="item-desc">${item.desc}</p>
+        <input type="range" min="0" max="${cap}" step="5" value="${state[bucketKey][item.id]}" id="slider-${item.id}" aria-label="${item.name} dollar allocation">
+        <div class="scale-labels"><span>$0</span><span>$${cap}</span></div>`;
+      c.appendChild(el);
+      const slider = el.querySelector("input");
+      slider.addEventListener("input", () => {
+        // Fixed $0–budget scale on every slider; cap this one at whatever budget is left.
+        const room = Math.max(0, cap - (sum(state[bucketKey]) - state[bucketKey][item.id]));
+        let v = Number(slider.value);
+        if (v > room) { v = room; slider.value = room; }
+        state[bucketKey][item.id] = v;
+        $(`amt-${item.id}`).textContent = "$" + v;
+        updateBudget();
+      });
+    });
+  }
+
+  function updateBudget() {
+    const p = sum(state.protection), l = sum(state.lifestyle);
+    $("protectAmt").textContent = "$" + p;
+    $("lifeAmt").textContent = "$" + l;
+    $("protectFill").style.width = Math.min(100, p / 60 * 100) + "%";
+    $("lifeFill").style.width = Math.min(100, l / 40 * 100) + "%";
+    checkReady();
+  }
+
+  function checkReady() {
+    const p = sum(state.protection), l = sum(state.lifestyle);
+    const ready = configured && state.workLocation && state.health && (p > 0 || l > 0) && p <= 60 && l <= 40;
+    $("submitBtn").disabled = !ready;
+    const s = $("submitStatus");
+    s.className = "submit-status" + (ready ? " ready" : "");
+    if (!state.workLocation) s.textContent = "Answer the work-location question above to continue.";
+    else if (p === 0 && l === 0) s.textContent = "Move at least one slider to continue.";
+    else if (!state.health) s.textContent = `Allocated $${p} of $60 and $${l} of $40. Answer the health question to continue.`;
+    else s.textContent = `Allocated $${p} of $60 and $${l} of $40. Ready to submit.`;
+  }
+
+  function buildRow() {
+    const row = { work_location: state.workLocation, health_pref: state.health };
+    PROTECTION.forEach(i => row[i.col] = state.protection[i.id]);
+    LIFESTYLE.forEach(i => row[i.col] = state.lifestyle[i.id]);
+    if (state.workLocation === "remote") row.l_commuter = null;
+    return row;
+  }
+
+  async function submit() {
+    const btn = $("submitBtn"), s = $("submitStatus");
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+    const row = buildRow();
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify(row)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(row)); } catch (e) {}
+      showDone(row);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = "Submit response";
+      s.className = "submit-status error";
+      s.textContent = "Couldn't save your response — check your connection and try again.";
+    }
+  }
+
+  function rows(list, row) {
+    const r = list.filter(i => row[i.col] > 0).map(i => `<div class="row"><span>${i.name}</span><span>$${row[i.col]}</span></div>`);
+    return r.length ? r.join("") : `<div class="none">Nothing allocated</div>`;
+  }
+
+  function showDone(row) {
+    const loc = LOCATION_OPTIONS.find(o => o.id === row.work_location);
+    const h = HEALTH_OPTIONS.find(o => o.id === row.health_pref);
+    $("doneView").innerHTML = `
+      <div class="thankyou">
+        <h1>Thanks — your response is in.</h1>
+        <p>Here's what you submitted. We appreciate you taking the time.</p>
+        <div class="done-card">
+          <h2 class="protect">Protection benefits</h2>${rows(PROTECTION, row)}
+          <h2 class="life">Lifestyle benefits</h2>${rows(LIFESTYLE, row)}
+          <h2>Work location</h2><div class="row"><span>${loc ? loc.label : "—"}</span></div>
+          <h2>Health insurance preference</h2><div class="row"><span>${h ? h.label : "—"}</span></div>
+        </div>
+      </div>`;
+    $("formView").hidden = true;
+    $("doneView").hidden = false;
+    $("submitBar").style.display = "none";
+    window.scrollTo(0, 0);
+  }
+
+  // Init
+  let prior = null;
+  try { prior = JSON.parse(localStorage.getItem(DONE_KEY) || "null"); } catch (e) {}
+  if (prior) { showDone(prior); return; }
+
+  if (!configured) $("configWarning").hidden = false;
+  renderRadios("locationOptions", "worklocation", LOCATION_OPTIONS, id => {
+    state.workLocation = id;
+    if (id === "remote") state.lifestyle.commuter = 0;
+    renderItems(visibleLifestyle(), "lifestyleItems", "lifestyle", 40);
+    updateBudget();
+  });
+  renderRadios("healthOptions", "health", HEALTH_OPTIONS, id => { state.health = id; checkReady(); });
+  renderItems(PROTECTION, "protectionItems", "protection", 60);
+  renderItems(visibleLifestyle(), "lifestyleItems", "lifestyle", 40);
+  $("submitBtn").addEventListener("click", submit);
+  updateBudget();
+})();
+</script>
+</body>
+</html>
